@@ -168,9 +168,28 @@ print("Prompt Q6 ordinary prose:", format_or_reject(
 # ollama run qwen3:0.6b "Explain what a large language model is in two sentences."
 print("Ollama Q1 OpenAI response:", ask(
     "Explain what a large language model is in two sentences."))
-# TODO AFTER RUNNING OLLAMA: Paste its exact output in this multi-line comment:
 # """
-# <your Ollama response here>
+# --- Ollama Q1: Local vs OpenAI Model ---
+#
+# Ollama output:
+# A large language model is a complex AI system that can understand
+# and generate human-like text, enabling tasks like writing,
+# research, or creative thinking. It's based on vast datasets
+# and trained on millions of documents, allowing it to learn
+# patterns and make predictions with minimal human input.
+#
+# Another sentence: These models process vast amounts of
+# information in real time, making them powerful for tasks
+# like language translation, content creation, or problem-solving.
+#
+# Reflection:
+# Both models explained what an LLM is in understandable terms.
+# OpenAI gave a more concise response that followed the
+# two-sentence request. Ollama showed a thinking section and
+# generated an extra sentence.
+# One advantage of Ollama is that I can run it locally.
+# One disadvantage is that local models use my computer's
+# resources and may not follow instructions as consistently.
 # """
 # Then compare the actual outputs. Local models work without sending prompts
 # to an external API but need local compute and may be less capable.
