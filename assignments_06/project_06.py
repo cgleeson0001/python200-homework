@@ -80,9 +80,26 @@ def main() -> None:
             print("Top source:", name, "score:", source.score, "excerpt:", excerpt)
         else:
             print("Top source: none")
-    # Check the actual outputs for confidence, relevance, and any surprising
-    # answers after running with the real Groundwork documents.
-
+    # Step 4 Reflection:
+    # The assistant answered all five questions confidently and gave
+    # clear, detailed responses that appeared accurate based on the
+    # Groundwork Coffee documents.
+    #
+    # It correctly identified the weekend hours as 8 AM to 5 PM,
+    # listed oat, almond, and soy milk as dairy-free options,
+    # explained the loyalty program, described how the company
+    # started, and provided information about catering and wholesale.
+    #
+    # What surprised me was that the top retrieved source was not
+    # always the most relevant document. For example, the weekend
+    # hours question ranked our_story.txt above faq.txt, even though
+    # the FAQ contained the hours.
+    #
+    # The loyalty question also had a relatively low top similarity
+    # score of 0.29, but the assistant still produced a useful answer.
+    #
+    # Overall, the responses sounded confident and helpful, but
+    # the results showed that retrieval quality is not always perfect.
     # --- Step 5: Find a failure ---
     failure_question = "What was Groundwork Coffee's exact total revenue last month?"
     failure = query_engine.query(failure_question)
