@@ -193,27 +193,55 @@ def run_semantic_warmups() -> None:
         print("LlamaIndex Q1 question:", question)
         print("LlamaIndex Q1 answer:", result)
         print_sources(result)
-    # Review the retrieved excerpts when this runs. Relevant chunks should
-    # mention benefits/security, but confidence in tone alone is not proof.
-    # Record any unrelated chunks or hedging after seeing the live responses.
+       # Q1 Reflection:
+    # Both questions were answered successfully using the Brightleaf PDFs.
+    # The benefits answer covered insurance, retirement, parental leave,
+    # and wellness programs. The security answer covered encryption,
+    # access controls, incident response, and employee training.
+    #
+    # The responses were detailed, professional, and confident.
+    # The highest-ranked source was relevant for both questions.
+    # However, some lower-ranked sources contained unrelated information,
+    # including partnerships and the mission statement.
+    #
+    # Overall, the answers were useful, but the retrieved context
+    # included some unnecessary information.
 
     # LlamaIndex Q2
     for top_k in (1, 5):
         result = index.as_query_engine(similarity_top_k=top_k).query(questions[0])
         print(f"LlamaIndex Q2 top_k={top_k} answer:", result)
         print_sources(result)
-    # More context can help cover missing details, but can also include noisy
-    # chunks, increase cost, and distract the model. Compare the live outputs.
-
+   # Q2 Reflection:
+    # Both top_k=1 and top_k=5 produced accurate answers about employee
+    # benefits. With top_k=1, the assistant relied only on the employee
+    # benefits document and gave a detailed, focused answer.
+    #
+    # With top_k=5, the assistant retrieved five sources, including
+    # partnerships, the mission statement, earnings, and security.
+    # These additional documents were mostly unrelated to the question.
+    #
+    # The final answers were very similar in content and tone.
+    # Increasing top_k did not noticeably improve the answer.
+    # In this case, top_k=1 was more focused and efficient.
     # LlamaIndex Q3
     challenging = "What is BrightLeaf's exact policy for employees bringing pets to work?"
     result = engine.query(challenging)
     print("LlamaIndex Q3 challenging question:", challenging)
     print("LlamaIndex Q3 answer:", result)
     print_sources(result)
-    # I expect an unsupported question to produce an admission of uncertainty.
-    # If it invents a policy, improve the prompt to require source support and
-    # abstain when evidence is missing. Check what it actually says after run.
+    # Q3 Reflection:
+    # I asked about Brightleaf's exact policy for employees bringing
+    # pets to work. The documents did not contain this information.
+    #
+    # The assistant correctly responded that the provided information
+    # did not include any details about a pets-at-work policy.
+    # It did not invent a policy or pretend to know the answer.
+    #
+    # The response was brief, neutral, and more cautious than the
+    # detailed answers to questions supported by the documents.
+    # This demonstrated how RAG can help reduce hallucinations
+    # when the requested information is unavailable.
 
     # LlamaIndex Q4: judge each response on faithfulness and relevance.
     judge = OpenAI(model="gpt-4o-mini", temperature=0)
@@ -226,13 +254,20 @@ def run_semantic_warmups() -> None:
         print("LlamaIndex Q4 question:", question)
         print("  faithfulness score:", faith.score, "passing:", faith.passing)
         print("  relevancy score:", relevant.score, "passing:", relevant.passing)
-    # Faithfulness 1 means the response is supported by retrieved context; 0
-    # means it is not. Relevancy asks whether the response answers the query,
-    # which differs from whether it is grounded. LLM-as-judge uses another model
-    # to grade text when no single numeric ground-truth answer exists. Scores
-    # can be imperfect and should be checked against source passages manually.
-    # Compare the actual two scores after running with the Brightleaf PDFs.
-
+# Q4 Reflection:
+# The employee benefits question received a faithfulness score
+# of 1.0 and a relevancy score of 1.0. Both evaluations passed.
+# This suggests the answer was supported by the retrieved
+# documents and addressed the question.
+#
+# The stock price question received a faithfulness score of 1.0
+# but a relevancy score of 0.0. Faithfulness passed, while
+# relevancy failed.
+#
+# The stock price was not available in the provided documents.
+# This demonstrates that a response can be faithful to its
+# retrieved context without adequately answering the question.
+# Both metrics are important when evaluating a RAG system.
 
 if __name__ == "__main__":
     run_semantic_warmups()

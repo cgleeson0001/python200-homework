@@ -89,30 +89,51 @@ def main() -> None:
     print("\nFailure-test question:", failure_question)
     print("Full answer:", failure)
     show_sources(failure)
-    # I chose current revenue because historical business documents are
-    # unlikely to provide a current, precise financial figure. A safe answer
-    # should admit the documents don't contain it. If the system guesses while
-    # sounding confident, a production RAG system should use an abstention
-    # rule, source citations, and possibly a live financial data connector.
-    # The actual retrieval failure or tone must be judged after a live run.
-
+    # Step 5 - Failure Analysis:
+    # I asked: "What was Groundwork Coffee's exact total revenue
+    # last month?"
+    #
+    # The assistant could not provide an answer because the documents
+    # did not contain monthly revenue figures. Instead, it retrieved
+    # information from our_story.txt, menu.txt, and
+    # wholesale_catering.txt, which did not answer the question.
+    #
+    # The assistant responded that the exact revenue was not provided
+    # in the available information.
+    #
+    # Its tone changed from detailed and confident to brief and
+    # cautious. It acknowledged the missing information instead
+    # of making up a number.
+    #
+    # To improve the system, I would add relevant financial documents
+    # and use a similarity threshold to prevent unrelated documents
+    # from being treated as useful evidence.
 
 if __name__ == "__main__":
     main()
 
 
 # --- Step 6: Reflection ---
-# My RAG assistant successfully answered questions about Groundwork
-# Coffee's hours, menu, loyalty program, history, and catering.
 #
-# Semantic retrieval worked better than keyword matching because
-# it could understand related meanings instead of exact words.
+# 1. How does LlamaIndex compare to hand-rolled or keyword RAG?
 #
-# One limitation was that the top-ranked source wasn't always
-# the most relevant document.
+# LlamaIndex required less custom code because it handled document
+# loading, embeddings, indexing, retrieval, and query generation.
+# A hand-rolled RAG system would require more lines of code to
+# implement these steps manually. Keyword RAG can be simpler,
+# but it relies on matching words rather than semantic meaning.
 #
-# When I asked about last month's revenue, the assistant correctly
-# said that information wasn't available instead of making it up.
+# 2. What is another use case outside a coffee shop?
 #
-# I learned that RAG improves answers by grounding them in documents,
-# but retrieval quality and handling missing information still matter.
+# I would use RAG in healthcare to help employees find answers
+# about internal policies, procedures, and program guidelines.
+# It could retrieve relevant information from company documents
+# and provide answers grounded in those sources.
+#
+# 3. What is one failure mode RAG cannot fully prevent?
+#
+# RAG cannot completely prevent hallucinations. Even when
+# relevant documents are retrieved, the language model may
+# misinterpret information or generate unsupported conclusions.
+# Missing, outdated, or irrelevant documents can also lead
+# to incorrect or incomplete answers.
