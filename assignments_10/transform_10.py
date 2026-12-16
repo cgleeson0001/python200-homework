@@ -135,6 +135,24 @@ def write_enriched(rows: list[dict]) -> int:
     print(f"Upserted {len(rows)} enriched rows")
     return len(rows)
 
+# Step 5 Reflection:
+# A strong example is the January 3, 2023 recommendation:
+# "Consider skipping an outdoor run with a high of 17.7°C,
+# 29.9 mm of rain, and wind up to 28.8 km/h."
+# This is useful because it provides specific weather conditions
+# that support the decision to skip running outdoors.
+#
+# A weaker example is January 2, 2023:
+# "A run looks reasonable with a high of 17.9°C,
+# 2.6 mm of rain, and wind up to 11.5 km/h."
+# Although the recommendation includes useful measurements,
+# it does not explain how the rainfall might affect the run.
+# This could happen because the summary prompt is too basic
+# and does not require the model to explain weather tradeoffs.
+#
+# These examples came from the stored weather summaries.
+# The pipeline may use fallback templates when the LLM is
+# unavailable, so I cannot confirm that both were LLM-generated.
 
 @task(name="verify-enriched-weather")
 def verify() -> None:
