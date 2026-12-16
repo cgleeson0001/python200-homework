@@ -88,40 +88,86 @@ def llm_summary(client, row: dict, label: str) -> str | None:
     ], max_retries=2)
 
 
-@task(name="classify-and-explain")
-def transform(rows: list[dict]) -> list[dict]:
+
+@task(name="classify-weather")
+def classify_weather(rows: list[dict]) -> list[dict]:
+    """Use the trained ML model to classify new weather records."""
     if not rows:
-        print("No new dates: incremental pipeline has nothing to transform.")
+        print("No new dates to classify.")
         return []
-    classifier = WeatherClassifier(ROOT / "models" / "weather_classifier.pkl")
+
+    classifier = WeatherClassifier(
+        ROOT / "models" / "weather_classifier.pkl"
+    )
     predictions = classifier.predict(rows)
-    print_prediction_summary(predictions)
+
+    good_count = sum(p.label == "good" for p in predictions)
+    skip_count = len(predictions) - good_count
+    confidences = [p.probability for p in predictions]
+
+    print(f"Predicted good running days: {good_count}")
+    print(f"Predicted skip days: {skip_count}")
+    print(
+        f"Good-class probability range: "
+        f"{min(confidences):.3f} to {max(confidences):.3f}"
+    )
+
+    return [
+        {
+            **row,
+            "ml_label": prediction.label,
+            "ml_probability": prediction.probability,
+        }
+        for row, prediction in zip(rows, predictions)
+    ]
+
+
+@task(name="enrich-weather")
+def enrich_weather(rows: list[dict]) -> list[dict]:
+    """Generate a weather explanation for each ML prediction."""
+    if not rows:
+        print("No new dates to enrich.")
+        return []
+
     openai_client = None
-    # If no key is available, produce a grounded, deterministic fallback.
+
     if os.getenv("OPENAI_API_KEY"):
         try:
             from openai import OpenAI
-            openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"), timeout=15)
+            openai_client = OpenAI(
+                api_key=os.getenv("OPENAI_API_KEY"),
+                timeout=15,
+            )
         except Exception as exc:
-            print(f"OpenAI unavailable; using fallback summaries: {exc}")
+            print(f"OpenAI unavailable: {exc}")
     else:
-        print("No OPENAI_API_KEY: using deterministic one-sentence fallback summaries.")
+        print("No OpenAI key; using fallback summaries.")
 
     output = []
-    for index, (row, prediction) in enumerate(zip(rows, predictions), start=1):
+
+    for index, row in enumerate(rows, start=1):
+        label = row["ml_label"]
+
         summary = None
         if openai_client is not None:
-            summary = llm_summary(openai_client, row, prediction.label)
-        summary = (summary or fallback_sentence(row, prediction.label)).strip()
+            summary = llm_summary(openai_client, row, label)
+
+        summary = (
+            summary or fallback_sentence(row, label)
+        ).strip()
+
         output.append({
             "date": row["date"],
-            "good_for_running": prediction.label == "good",
-            "confidence": round(prediction.probability, 6),
+            "good_for_running": label == "good",
+            "confidence": round(row["ml_probability"], 6),
             "llm_summary": summary,
         })
+
         if index % 50 == 0 or index == len(rows):
             print(f"Enriched {index}/{len(rows)}")
+
     return output
+
 
 
 @task(name="upsert-enriched-weather")
@@ -164,16 +210,27 @@ def verify() -> None:
               "confidence=" + str(row["confidence"]), row["llm_summary"])
 
 
+
 @flow(name="week-10-weather-enrichment", log_prints=True)
 def main():
     load_dotenv(ROOT.parent / "assignments_09" / ".env")
     load_dotenv(ROOT / ".env", override=True)
+
     missing, total_raw, already = read_unprocessed()
-    transformed = transform(missing)
-    written = write_enriched(transformed)
+
+    classified = classify_weather(missing)
+    enriched = enrich_weather(classified)
+    written = write_enriched(enriched)
+
     verify()
-    print(f"FINAL: raw={total_raw}, previously_enriched={already}, new_upserts={written}")
+
+    print(
+        f"FINAL: raw={total_raw}, "
+        f"previously_enriched={already}, "
+        f"new_upserts={written}"
+    )
 
 
 if __name__ == "__main__":
     main()
+

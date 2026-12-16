@@ -2,14 +2,33 @@
 -- Week 10 SQL verification
 -- Run in Supabase SQL Editor.
 
--- Before and after: number of raw records still needing enrichment.
-SELECT COUNT(*) AS missing_enrichment
-FROM public.weather_raw AS r
-LEFT JOIN public.weather_enriched AS e ON e.date = r.date
-WHERE e.date IS NULL;
 
--- Actual result: 0
--- All 366 raw records have been enriched.
+-- Query 1: Find dates in weather_raw
+-- that have not been enriched yet.
+
+SELECT r.date
+FROM public.weather_raw AS r
+LEFT JOIN public.weather_enriched AS e
+    ON r.date = e.date
+WHERE e.date IS NULL
+ORDER BY r.date;
+
+-- BEFORE:
+-- The initial transform had already been run before I
+-- recorded SQL verification results, so I do not have
+-- an observed before-run count.
+-- If weather_enriched was empty initially, the expected
+-- before result would have been 366 unenriched dates:
+-- 365 historical dates plus one warmup test date.
+--
+-- AFTER (actual result):
+-- 0 rows returned.
+--
+-- The pipeline later detected 366 previously enriched
+-- records and processed 0 new dates.
+-- This demonstrates incremental processing because
+-- previously enriched records are skipped on reruns.
+
 
 
 -- All enriched records grouped by the ML label.

@@ -22,6 +22,15 @@
 # because known city aliases should map to standardized names reliably.
 # Revenue summing: deterministic code, because arithmetic should be exact.
 
+# ML/LLM Q3:
+# Incremental processing means processing only records that have not
+# already been enriched instead of reprocessing the entire dataset.
+# This reduces unnecessary ML predictions and LLM API calls, saving
+# time and money.
+# Reprocessing every record could also overwrite existing predictions
+# and summaries, creating inconsistent results between runs.
+# By checking which dates are already enriched, the pipeline avoids
+# duplicate work while preserving previously processed records.
 
 # Prompt Q1:
 TWO_SENTENCE_SYSTEM_PROMPT = (
