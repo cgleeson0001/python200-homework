@@ -1,0 +1,24 @@
+# Week 11 Pipeline Run Reflection
+
+**Actual date/time:** [Fill in]
+**Prefect flow state:** [Fill in after running]
+**Extracted rows:** [Fill in]
+**Raw upserts:** [Fill in]
+**Newly enriched rows:** [Fill in]
+**Raw table count:** [Fill in from SQL]
+**Enriched table count:** [Fill in from SQL]
+**Good-day percentage:** [Fill in from SQL]
+
+## Reflection
+
+I successfully ran my full Prefect ETL pipeline using Python, Supabase, and historical Louisville weather data from 2023. The pipeline extracted 365 weather records and upserted all 365 into weather_raw without creating duplicates. All four Prefect tasks completed successfully with no errors.
+
+During the transform step, the pipeline found 366 raw records and 366 previously enriched records, so there were 0 new records to process. This demonstrated incremental processing because the pipeline skipped unnecessary ML predictions and LLM API calls instead of repeating work.
+
+I used the Prefect logs to monitor each task and confirm that the pipeline completed successfully. My SQL verification showed 366 records in both tables, with 37.7% classified as good running days. I also noticed that the latest loaded_at timestamp remained December 16, 2026, at 03:53 UTC, even after rerunning the pipeline. This helped me understand that database default timestamps do not automatically refresh during an upsert.
+
+If I scaled this pipeline to thousands of records, I would improve batching, API rate limiting, retries, and checkpointing to make it more efficient and reliable.
+
+## Video
+
+https://drive.google.com/file/d/1WUcVkjErhPxFo2aVmTGGPq2DFf-SVaYk/view?usp=sharing
