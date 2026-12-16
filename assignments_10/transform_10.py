@@ -231,6 +231,27 @@ def main():
     )
 
 
+# Step 8 Reflection:
+#
+# 1. Would this classifier work for a different city?
+# The classifier was trained on Louisville weather data.
+# It might not perform as well in a city with a different
+# climate, so I would test its accuracy on the new city's
+# data before using it there.
+#
+# 2. Can the LLM override the classifier?
+# No. The ML model determines whether a day is good for
+# running, while the LLM only explains the prediction.
+# Allowing the LLM to override the label could introduce
+# inconsistent decisions.
+#
+# 3. What is the main concern at 50,000 records?
+# My biggest concern would be the cost and time of making
+# thousands of LLM API calls. I would use batching, rate
+# limits, retries, and incremental processing to control
+# costs and make the pipeline more reliable.
+
+
 if __name__ == "__main__":
     main()
 
