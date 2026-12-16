@@ -1,7 +1,17 @@
 """Week 11 Prefect and reliable ETL warmup."""
 
-# Q1: @task marks an individual, observable work unit with retries/logging;
-# @flow orchestrates those tasks into one pipeline run.
+
+# Prefect Q1:
+# @task marks an individual unit of work that Prefect can track,
+# retry, and log separately. @flow coordinates multiple tasks
+# into a complete pipeline.
+#
+# I would NOT decorate a simple Celsius-to-Fahrenheit conversion
+# helper with @task because it is a fast, deterministic, in-memory
+# calculation that does not need separate retries or monitoring.
+# Creating a Prefect task for every temperature conversion would
+# add unnecessary orchestration overhead.
+
 # Q2: @task(retries=3, retry_delay_seconds=30) retries intermittent failures
 # three times, waiting 30 seconds between retries.
 # Q3: Prefect's logs and UI show task states, durations, retries, and errors.
