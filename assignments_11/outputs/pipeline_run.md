@@ -28,3 +28,5 @@ https://drive.google.com/file/d/1WUcVkjErhPxFo2aVmTGGPq2DFf-SVaYk/view?usp=shari
 ### LLM Summary Evaluation
 
 I reviewed the summaries already stored in `weather_enriched`. One that stood out was January 3, 2023: "Consider skipping an outdoor run with a high of 17.7°C, 29.9 mm of rain, and wind up to 28.8 km/h." This recommendation was useful because it explained the decision with specific weather conditions, especially the heavy rainfall and wind. I also noticed that some summaries were generic and could explain the tradeoffs better. Since the Week 11 pipeline found zero new records to enrich, these were previously stored summaries rather than new LLM responses generated during this run.
+
+If I deployed this pipeline to run every morning, I would use a Prefect schedule to trigger it automatically. I would also update the extract task to pull the previous day's weather data instead of the fixed 2023 date range. The incremental processing logic would check whether that date was already enriched and only process new records. This would keep the pipeline updated daily without creating duplicates or making unnecessary API calls.
