@@ -1,6 +1,8 @@
-"""Week 9: extract 2023 Louisville weather from Open-Meteo and upsert Supabase.
+"""Week 9: Extract 2023 Louisville weather from Open-Meteo and upsert Supabase.
 
-Video link: https://drive.google.com/file/d/1EOVip8Jb1vJ6Z1-WhydImz-2x59cUyC2/view?usp=sharing
+Video: https://drive.google.com/file/d/1EOVip8Jb1vJ6Z1-WhydImz-2x59cUyC2/view?usp=sharing
+"""
+
 import os
 from pathlib import Path
 import requests
