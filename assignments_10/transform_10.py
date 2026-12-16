@@ -41,7 +41,21 @@ def all_rows(client: Client, table: str, columns: str = "*") -> list[dict]:
         offset += BATCH
     return found
 
+def print_prediction_summary(predictions):
+    if not predictions:
+        print("Prediction summary: no new dates to classify.")
+        return
 
+    good_count = sum(p.label == "good" for p in predictions)
+    skip_count = len(predictions) - good_count
+    confidences = [p.probability for p in predictions]
+
+    print(f"Predicted good running days: {good_count}")
+    print(f"Predicted skip days: {skip_count}")
+    print(
+        f"Good-class probability range: "
+        f"{min(confidences):.3f} to {max(confidences):.3f}"
+    )
 @task(name="read-unprocessed-weather")
 def read_unprocessed() -> tuple[list[dict], int, int]:
     client = get_client()
@@ -81,6 +95,7 @@ def transform(rows: list[dict]) -> list[dict]:
         return []
     classifier = WeatherClassifier(ROOT / "models" / "weather_classifier.pkl")
     predictions = classifier.predict(rows)
+    print_prediction_summary(predictions)
     openai_client = None
     # If no key is available, produce a grounded, deterministic fallback.
     if os.getenv("OPENAI_API_KEY"):
