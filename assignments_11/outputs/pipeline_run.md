@@ -19,6 +19,12 @@ I used the Prefect logs to monitor each task and confirm that the pipeline compl
 
 If I scaled this pipeline to thousands of records, I would improve batching, API rate limiting, retries, and checkpointing to make it more efficient and reliable.
 
+I also reviewed the existing weather recommendations in `weather_enriched`. One record that stood out was January 3, 2023, which recommended skipping an outdoor run because of 29.9 mm of rain and winds reaching 28.8 km/h. I thought this was a useful recommendation because it explained the decision using specific weather measurements. The January 2 recommendation was less detailed because it suggested running despite some rain without explaining the potential impact. These summaries appear to follow a standard template, so I would improve the explanation logic or LLM prompt to provide more useful context. Since the Week 11 run found zero new dates to enrich, I evaluated the previously stored summaries rather than claiming this run generated new ones.
+
 ## Video
 
 https://drive.google.com/file/d/1WUcVkjErhPxFo2aVmTGGPq2DFf-SVaYk/view?usp=sharing
+
+### LLM Summary Evaluation
+
+I reviewed the summaries already stored in `weather_enriched`. One that stood out was January 3, 2023: "Consider skipping an outdoor run with a high of 17.7°C, 29.9 mm of rain, and wind up to 28.8 km/h." This recommendation was useful because it explained the decision with specific weather conditions, especially the heavy rainfall and wind. I also noticed that some summaries were generic and could explain the tradeoffs better. Since the Week 11 pipeline found zero new records to enrich, these were previously stored summaries rather than new LLM responses generated during this run.

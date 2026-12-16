@@ -30,6 +30,21 @@ def log_one_day() -> None:
     logger.info("Week 11 warmup task ran successfully.")
 
 
+# Production Q3:
+# This task stub demonstrates how to log the number of records
+# upserted during an enrichment load.
+
+@task
+def load_enrichment_records(enrichment_records: list[dict]) -> int:
+    logger = get_run_logger()
+
+    # Placeholder for the actual Supabase upsert operation.
+    upserted_count = len(enrichment_records)
+
+    logger.info("Upserted %d enrichment records", upserted_count)
+    return upserted_count
+
+
 @flow(name="week-11-warmup", log_prints=True)
 def warmup_flow() -> None:
     log_one_day()
@@ -37,3 +52,21 @@ def warmup_flow() -> None:
 
 if __name__ == "__main__":
     warmup_flow()
+
+
+
+from prefect import task, get_run_logger
+
+
+# Production Q3:
+# A Prefect task stub for loading enrichment records.
+@task(name="load-enrichment-records")
+def load_enrichment_records(enrichment_records: list[dict]) -> int:
+    """Stub demonstrating production task logging."""
+    logger = get_run_logger()
+
+    # In production, upsert enrichment_records into Supabase here.
+    upserted_count = len(enrichment_records)
+
+    logger.info("Upserted %d enrichment records", upserted_count)
+    return upserted_count

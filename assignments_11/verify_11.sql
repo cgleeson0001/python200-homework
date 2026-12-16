@@ -38,3 +38,23 @@ FROM public.weather_enriched;
 -- The loaded_at and enriched_at columns use database defaults.
 -- An upsert that does not explicitly change these columns
 -- does not necessarily update their timestamps.
+
+
+-- Running-day percentage reflection:
+-- The classifier labeled 37.7% of the 366 records as
+-- good running days. This seems plausible for Louisville
+-- because the city experiences seasonal temperature changes,
+-- summer heat, winter cold, and rainy days.
+-- However, this percentage reflects the classifier's rules
+-- and predictions, not a verified measure of ideal running
+-- conditions. I would compare predictions with actual
+-- weather conditions before deciding how accurate they are.
+
+
+-- Good-running-day percentage reflection:
+-- The classifier labeled 37.7% of days as good for running.
+-- This seems reasonable for Louisville because seasonal temperature
+-- changes, summer heat, winter cold, and rainfall can make outdoor
+-- running less comfortable on many days.
+-- However, this percentage reflects the model's predictions,
+-- not an independently verified measure of running conditions.
