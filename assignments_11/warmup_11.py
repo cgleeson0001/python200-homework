@@ -1,6 +1,5 @@
 """Week 11 Prefect and reliable ETL warmup."""
-
-
+from prefect import task, get_run_logger
 # Prefect Q1:
 # @task marks an individual unit of work that Prefect can track,
 # retry, and log separately. @flow coordinates multiple tasks
@@ -12,8 +11,16 @@
 # Creating a Prefect task for every temperature conversion would
 # add unnecessary orchestration overhead.
 
-# Q2: @task(retries=3, retry_delay_seconds=30) retries intermittent failures
-# three times, waiting 30 seconds between retries.
+
+# Prefect Q2:
+# Retry a failing API task up to 3 times, waiting 30 seconds
+# between retries.
+
+@task(name="call_api", retries=3, retry_delay_seconds=30)
+def call_api():
+    """Example API task with retry configuration."""
+    pass
+
 # Q3: Prefect's logs and UI show task states, durations, retries, and errors.
 # Q4: raise_for_status() raises an HTTP exception for Prefect to retry;
 # printing an error and proceeding could silently create incomplete data.
