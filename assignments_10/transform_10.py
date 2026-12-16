@@ -1,0 +1,146 @@
+"""Week 10: incrementally enrich Supabase weather records with ML and LLM.
+
+Video: https://drive.google.com/file/d/1_BcJGK8atk7nLBY6RGCtXJ3as5tLB0uK/view?usp=sharing
+"""
+
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+from prefect import flow, get_run_logger, task
+from supabase import Client, create_client
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from weather_model.classifier import WeatherClassifier  # noqa: E402
+
+FIELDS = ["temperature_2m_max", "temperature_2m_min", "precipitation_sum", "wind_speed_10m_max"]
+BATCH = 100
+
+
+def get_client() -> Client:
+    # Reuse the existing Week 9 .env. Never commit credentials.
+    load_dotenv(ROOT.parent / "assignments_09" / ".env")
+    load_dotenv(ROOT / ".env", override=True)
+    url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY")
+    if not url or not key:
+        raise RuntimeError("Missing SUPABASE_URL / SUPABASE_KEY in assignments_09/.env")
+    return create_client(url, key)
+
+
+def all_rows(client: Client, table: str, columns: str = "*") -> list[dict]:
+    """Page through Supabase; the default API limit can truncate large tables."""
+    found = []
+    offset = 0
+    while True:
+        batch = client.table(table).select(columns).order("date").range(offset, offset + BATCH - 1).execute().data
+        found.extend(batch)
+        if len(batch) < BATCH:
+            break
+        offset += BATCH
+    return found
+
+
+@task(name="read-unprocessed-weather")
+def read_unprocessed() -> tuple[list[dict], int, int]:
+    client = get_client()
+    raw = all_rows(client, "weather_raw")
+    already = {row["date"] for row in all_rows(client, "weather_enriched", "date")}
+    missing = [row for row in raw if row["date"] not in already]
+    print(f"Raw records: {len(raw)} | Already enriched: {len(already)} | New: {len(missing)}")
+    return missing, len(raw), len(already)
+
+
+def fallback_sentence(row: dict, label: str) -> str:
+    action = "A run looks reasonable" if label == "good" else "Consider skipping an outdoor run"
+    return (f"{action} with a high of {row['temperature_2m_max']}°C, "
+            f"{row['precipitation_sum']} mm of rain, and wind up to "
+            f"{row['wind_speed_10m_max']} km/h.")
+
+
+def llm_summary(client, row: dict, label: str) -> str | None:
+    from warmup_10 import call_with_retry
+    prompt = (
+        "Write exactly one concise sentence about outdoor running conditions. "
+        "Do not change or override the ML classifier's label. "
+        f"Classifier: {label}. Weather (Celsius/mm/kmh): "
+        f"high={row['temperature_2m_max']}, low={row['temperature_2m_min']}, "
+        f"rain={row['precipitation_sum']}, wind={row['wind_speed_10m_max']}."
+    )
+    return call_with_retry(client, [
+        {"role": "system", "content": "You provide brief, grounded weather advice."},
+        {"role": "user", "content": prompt},
+    ], max_retries=2)
+
+
+@task(name="classify-and-explain")
+def transform(rows: list[dict]) -> list[dict]:
+    if not rows:
+        print("No new dates: incremental pipeline has nothing to transform.")
+        return []
+    classifier = WeatherClassifier(ROOT / "models" / "weather_classifier.pkl")
+    predictions = classifier.predict(rows)
+    openai_client = None
+    # If no key is available, produce a grounded, deterministic fallback.
+    if os.getenv("OPENAI_API_KEY"):
+        try:
+            from openai import OpenAI
+            openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"), timeout=15)
+        except Exception as exc:
+            print(f"OpenAI unavailable; using fallback summaries: {exc}")
+    else:
+        print("No OPENAI_API_KEY: using deterministic one-sentence fallback summaries.")
+
+    output = []
+    for index, (row, prediction) in enumerate(zip(rows, predictions), start=1):
+        summary = None
+        if openai_client is not None:
+            summary = llm_summary(openai_client, row, prediction.label)
+        summary = (summary or fallback_sentence(row, prediction.label)).strip()
+        output.append({
+            "date": row["date"],
+            "good_for_running": prediction.label == "good",
+            "confidence": round(prediction.probability, 6),
+            "llm_summary": summary,
+        })
+        if index % 50 == 0 or index == len(rows):
+            print(f"Enriched {index}/{len(rows)}")
+    return output
+
+
+@task(name="upsert-enriched-weather")
+def write_enriched(rows: list[dict]) -> int:
+    if not rows:
+        print("Nothing to upsert.")
+        return 0
+    client = get_client()
+    for index in range(0, len(rows), BATCH):
+        client.table("weather_enriched").upsert(rows[index:index+BATCH], on_conflict="date").execute()
+    print(f"Upserted {len(rows)} enriched rows")
+    return len(rows)
+
+
+@task(name="verify-enriched-weather")
+def verify() -> None:
+    rows = all_rows(get_client(), "weather_enriched")
+    print(f"Total weather_enriched rows: {len(rows)}")
+    print(f"Good running days: {sum(r['good_for_running'] is True for r in rows)}")
+    for row in rows[:5]:
+        print(row["date"], "good=" + str(row["good_for_running"]),
+              "confidence=" + str(row["confidence"]), row["llm_summary"])
+
+
+@flow(name="week-10-weather-enrichment", log_prints=True)
+def main():
+    load_dotenv(ROOT.parent / "assignments_09" / ".env")
+    load_dotenv(ROOT / ".env", override=True)
+    missing, total_raw, already = read_unprocessed()
+    transformed = transform(missing)
+    written = write_enriched(transformed)
+    verify()
+    print(f"FINAL: raw={total_raw}, previously_enriched={already}, new_upserts={written}")
+
+
+if __name__ == "__main__":
+    main()
