@@ -4,6 +4,12 @@ Cloud computing lets you pay for what you use instead of buying and maintaining 
 Cloud Concept 2:
 Vertical scaling means upgrading one machine to make it more powerful, while horizontal scaling means adding more machines to share the workload. I'd use horizontal scaling for a busy website or a large data pipeline, and vertical scaling when training a model that needs more memory or GPU power.
 
+The viral product launch would need horizontal scaling to handle the jump from 1,000 to 100,000 users.
+
+The model training job would need vertical scaling to get a faster GPU and more RAM.
+
+The pipeline processing 10,000 files would need horizontal scaling so the work can be split across multiple machines.
+
 Cloud Concept 3:
 Gmail is SaaS because it's ready-to-use software. Azure VMs and AWS S3 are IaaS because they provide cloud infrastructure. GitHub Codespaces and Snowflake are PaaS because they manage the platform for you. Supabase is BaaS because it provides backend services.
 

@@ -15,3 +15,4 @@ Scenario B: The GPU instance costs $2,233.80, RDS costs $132.24, and S3 storage 
 Reflection: I was surprised by how much more expensive the GPU setup was. The smaller instance makes more sense for basic workloads, while the GPU is only worth the cost when you actually need that extra computing power.
 
 ## Video Link
+https://drive.google.com/file/d/1_goM-ybDqBYYj5E9jvOhTdGRDFt-wyuT/view?usp=sharing
